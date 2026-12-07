@@ -1,0 +1,81 @@
+---
+import { Image } from 'astro:assets';
+import wordOrange from '../assets/brand/wordmark-orange.png';
+import wordWhite from '../assets/brand/wordmark-white.png';
+
+interface Props {
+  variant?: 'default' | 'light';
+  sub?: string;
+  class?: string;
+}
+const { variant = 'default', sub = 'стоматологія', class: cls = '' } = Astro.props;
+const uid = `lg-${variant}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class={`logo logo--${variant} ${cls}`}>
+  <svg class="logo__mark" viewBox="0 0 100 100" aria-hidden="true">
+    <defs>
+      <mask id={`${uid}-m`}>
+        <rect width="100" height="100" fill="#fff"></rect>
+        <rect x="48.2" y="52" width="3.6" height="50" fill="#000"></rect>
+      </mask>
+    </defs>
+    <circle cx="50" cy="50" r="47.8" fill="var(--logo-ring)" mask={`url(#${uid}-m)`}></circle>
+    <circle cx="50" cy="50" r="27.8" fill="#E7600C"></circle>
+    <g fill="var(--logo-ring)">
+      <rect x="48.2" y="52" width="3.6" height="25.8"></rect>
+      <path d="M50 37.2c3.2 2.6 4.6 5.3 3.4 8.1-.6 1.5-1.8 2.8-3.4 3.8-1.6-1-2.8-2.3-3.4-3.8-1.2-2.8.2-5.5 3.4-8.1z"></path>
+      <path d="M34.8 54.6c4.2-1.9 7.8-1.6 10 .6 1.1 1.2 1.6 2.9 1.4 4.8-1.8.9-3.6 1.2-5.3.8-3-.7-5.1-2.9-6.1-6.2z"></path>
+      <path d="M63.4 48.2c.7 4.4-.5 7.8-3.3 9-1.5.6-3.2.6-5-.2-.4-1.9-.2-3.7.7-5.2 1.6-2.6 4.3-3.7 7.6-3.6z"></path>
+    </g>
+  </svg>
+  <span class="logo__text">
+    <Image
+      src={variant === 'light' ? wordWhite : wordOrange}
+      alt="Родина"
+      height={22}
+      width={Math.round((22 * wordOrange.width) / wordOrange.height)}
+      densities={[1, 2, 3]}
+      class="logo__word"
+      loading="eager"
+    />
+    {sub && <span class="logo__sub">{sub}</span>}
+  </span>
+</span>
+
+<style>
+  .logo {
+    --logo-ring: #b1b1b1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    line-height: 1;
+  }
+  .logo--light {
+    --logo-ring: rgb(255 255 255 / 0.55);
+  }
+  .logo__mark {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  .logo__text {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .logo__word {
+    height: 18px;
+    width: auto;
+  }
+  .logo__sub {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-left: 1px;
+  }
+  .logo--light .logo__sub {
+    color: var(--on-dark-muted);
+  }
+</style>

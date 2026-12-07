@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  items: { q: string; a: string }[];
+  schema?: boolean;
+}
+const { items, schema = true } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })),
+};
+---
+
+<div class="faq">
+  {
+    items.map((it, i) => (
+      <details class="faq__item" open={i === 0}>
+        <summary>
+          <span>{it.q}</span>
+          <span class="faq__icon">
+            <Icon name="plus" size={20} />
+          </span>
+        </summary>
+        <div class="faq__a">
+          <p>{it.a}</p>
+        </div>
+      </details>
+    ))
+  }
+</div>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+
+<style>
+  .faq {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .faq__item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .faq__item[open] {
+    border-color: transparent;
+    box-shadow: var(--shadow-sm);
+  }
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.35rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.075rem;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--bg-2);
+    transition: transform 0.3s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .faq__item[open] .faq__icon {
+    transform: rotate(45deg);
+    background: var(--brand-strong);
+    color: #fff;
+  }
+  .faq__item summary:hover .faq__icon {
+    background: var(--brand-100);
+  }
+  .faq__item[open] summary:hover .faq__icon {
+    background: var(--brand-deep);
+  }
+  .faq__a {
+    padding: 0 1.35rem 1.3rem;
+    color: var(--text-2);
+    max-width: 72ch;
+  }
+</style>

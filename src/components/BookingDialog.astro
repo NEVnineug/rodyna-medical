@@ -1,0 +1,329 @@
+---
+import Icon from './Icon.astro';
+import { site, locations } from '../data/site';
+import { directionGroups, getService } from '../data/services';
+import { doctors } from '../data/doctors';
+
+const groups = directionGroups.map((g) => ({
+  title: g.title,
+  services: [g.hub, ...g.items].map((s) => getService(s)!),
+}));
+---
+
+<dialog class="booking" data-booking aria-labelledby="booking-title">
+  <div class="booking__panel">
+    <button class="booking__close" data-booking-close aria-label="Закрити">
+      <Icon name="x" size={24} />
+    </button>
+
+    <div class="booking__body" data-booking-form-wrap>
+      <div class="booking__head">
+        <span class="badge">Онлайн-запис</span>
+        <h2 id="booking-title" class="booking__title">Записатися на прийом</h2>
+        <p class="booking__sub">Залиште контакти — адміністратор зателефонує, уточнить деталі та підбере зручний час.</p>
+      </div>
+
+      <form class="booking__form" data-booking-form novalidate data-endpoint={site.bookingEndpoint}>
+        <div class="booking__row">
+          <div class="field">
+            <label for="bk-name">Ваше ім’я</label>
+            <input class="input" id="bk-name" name="name" autocomplete="given-name" required placeholder="Наприклад, Олена" />
+            <span class="field-error" data-error-for="name" hidden>Вкажіть, будь ласка, ім’я</span>
+          </div>
+          <div class="field">
+            <label for="bk-phone">Телефон</label>
+            <input
+              class="input tnum"
+              id="bk-phone"
+              name="phone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              required
+              placeholder="+38 0__ ___ __ __"
+              data-phone-mask
+            />
+            <span class="field-error" data-error-for="phone" hidden>Перевірте номер телефону</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bk-service">Що вас турбує / послуга</label>
+          <select class="select" id="bk-service" name="service">
+            <option value="">Консультація — допоможіть обрати</option>
+            {
+              groups.map((g) => (
+                <optgroup label={g.title}>
+                  {g.services.map((s) => (
+                    <option value={s.slug}>{s.navTitle}</option>
+                  ))}
+                </optgroup>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bk-doctor">Лікар</label>
+          <select class="select" id="bk-doctor" name="doctor">
+            <option value="">Будь-який — підберіть за напрямом</option>
+            {doctors.map((d) => <option value={d.slug}>{d.name} — {d.role.toLowerCase()}</option>)}
+          </select>
+        </div>
+
+        <fieldset class="field booking__choice">
+          <legend class="label">Зручна локація</legend>
+          <div class="seg">
+            <label class="seg__opt"><input type="radio" name="location" value="" checked /><span>Будь-яка</span></label>
+            {
+              locations.map((l) => (
+                <label class="seg__opt">
+                  <input type="radio" name="location" value={l.id} />
+                  <span>{l.short}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <fieldset class="field booking__choice">
+          <legend class="label">Коли зручно прийти</legend>
+          <div class="seg">
+            <label class="seg__opt"><input type="radio" name="time" value="" checked /><span>Будь-коли</span></label>
+            <label class="seg__opt"><input type="radio" name="time" value="morning" /><span>Зранку</span></label>
+            <label class="seg__opt"><input type="radio" name="time" value="day" /><span>Вдень</span></label>
+            <label class="seg__opt"><input type="radio" name="time" value="evening" /><span>Ввечері</span></label>
+            <label class="seg__opt"><input type="radio" name="time" value="saturday" /><span>У суботу</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="bk-comment">Коментар <span class="muted">(необов’язково)</span></label>
+          <textarea class="textarea" id="bk-comment" name="comment" rows="2" placeholder="Наприклад: болить зуб знизу зліва"></textarea>
+        </div>
+
+        <input type="text" name="website" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+
+        <button class="btn btn--primary btn--lg btn--block" type="submit" data-booking-submit>
+          <span data-label>Надіслати заявку</span>
+          <Icon name="arrowRight" size={20} class="icon--move" />
+        </button>
+        <p class="booking__legal">
+          Натискаючи кнопку, ви погоджуєтеся на обробку персональних даних для запису на прийом. Або телефонуйте:
+          <a href={`tel:${site.phone}`} class="tnum">{site.phoneDisplay}</a>
+        </p>
+        <p class="booking__error" data-booking-error hidden role="alert">
+          Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте нам — <a href={`tel:${site.phone}`}>{site.phoneDisplay}</a>.
+        </p>
+      </form>
+    </div>
+
+    <div class="booking__success" data-booking-success hidden tabindex="-1">
+      <div class="booking__success-icon"><Icon name="check" size={40} stroke={2.5} /></div>
+      <h2 class="booking__title">Дякуємо! Заявку отримано</h2>
+      <p class="booking__sub" data-success-text>Адміністратор зателефонує вам найближчим часом у робочі години.</p>
+      <div class="booking__success-info">
+        <Icon name="clock" size={18} />
+        <span>Пн–Пт 08:00–20:00 · Сб 09:00–16:00</span>
+      </div>
+      <button class="btn btn--dark" data-booking-close>Добре</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .booking {
+    width: min(640px, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-xl);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .booking[open] {
+    animation: dialog-in 0.4s var(--ease-out);
+  }
+  .booking::backdrop {
+    background: rgb(14 47 51 / 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .booking[open]::backdrop {
+    animation: fade 0.3s var(--ease);
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .booking__panel {
+    position: relative;
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .booking__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: background 0.2s var(--ease);
+  }
+  .booking__close:hover {
+    background: var(--bg-2);
+  }
+  .booking__body {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .booking__head {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+    margin-bottom: 1.5rem;
+    padding-right: 3rem;
+  }
+  .booking__title {
+    font-size: var(--fs-xl);
+  }
+  .booking__sub {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .booking__form {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .booking__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 560px) {
+    .booking__row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .booking__choice {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .booking__choice legend {
+    margin-bottom: 0.4rem;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .seg__opt {
+    position: relative;
+  }
+  .seg__opt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .seg__opt span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--r-pill);
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 0.2s var(--ease);
+  }
+  .seg__opt:hover span {
+    border-color: var(--muted);
+  }
+  .seg__opt input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .seg__opt input:focus-visible + span {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+  .booking__legal {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+  }
+  .booking__legal a {
+    color: var(--text);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .booking__error {
+    padding: 0.75rem 1rem;
+    border-radius: var(--r-sm);
+    background: #fdf0ec;
+    color: var(--danger);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .booking__error a {
+    text-decoration: underline;
+  }
+  .booking__success {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding: clamp(2.5rem, 2rem + 3vw, 4rem) clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  .booking__success:focus {
+    outline: none;
+  }
+  .booking__success-icon {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: #e5f3ea;
+    color: var(--success);
+    animation: pop 0.5s var(--ease-out);
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
+  .booking__success-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .btn[aria-busy='true'] {
+    opacity: 0.75;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,362 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { directionGroups, getService, serviceUrl, symptoms } from '../../data/services';
+import { formatPrice } from '../../data/prices';
+
+const groups = directionGroups.map((g) => ({
+  ...g,
+  hub: getService(g.hub)!,
+  items: g.items.map((slug) => getService(slug)!),
+}));
+
+const plural = (n: number, [one, few, many]: [string, string, string]) => {
+  const m10 = n % 10,
+    m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return `${n} ${one}`;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} ${few}`;
+  return `${n} ${many}`;
+};
+---
+
+<Base
+  title="Послуги стоматології у Львові — лікування, імплантація, протезування | «Родина»"
+  description="Усі послуги стоматології «Родина» у Львові: терапія та лікування каналів під мікроскопом, хірургія та імплантація, коронки і вініри, ортодонтія і гнатологія. Ціни та запис онлайн."
+  nav="services"
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Послуги' }]} />
+      <div class="page-hero__grid">
+        <div class="stack" style="--stack:1.1rem">
+          <span class="eyebrow">Послуги</span>
+          <h1>Стоматологія повного циклу</h1>
+          <p class="lead">
+            Від профілактики та лікування карієсу до імплантації й виправлення прикусу. Оберіть напрям або почніть із того, що вас турбує.
+          </p>
+        </div>
+        <nav class="jump" aria-label="Напрями">
+          {
+            groups.map((g) => (
+              <a href={`#${g.id}`} class="jump__item">
+                <span class="icon-tile icon-tile--sm">
+                  <Icon name={g.icon} size={22} />
+                </span>
+                <span>
+                  <strong>{g.title}</strong>
+                  <small>{plural(g.items.length + 1, ['послуга', 'послуги', 'послуг'])}</small>
+                </span>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  {
+    groups.map((g, gi) => (
+      <section id={g.id} class:list={['section dir', gi % 2 === 0 ? 'section--white' : '']} aria-labelledby={`${g.id}-title`}>
+        <div class="container">
+          <div class="dir__grid">
+            <a href={serviceUrl(g.hub.slug)} class="dir__hub">
+              <span class="dir__hub-media">
+                <Image src={g.hub.hero} alt="" widths={[480, 720]} sizes="(max-width: 980px) 92vw, 34vw" loading="lazy" />
+              </span>
+              <span class="dir__hub-body">
+                <span class="eyebrow eyebrow--light">Напрям</span>
+                <h2 id={`${g.id}-title`} class="dir__hub-title">
+                  {g.title}
+                </h2>
+                <span class="dir__hub-text">{g.hub.short}</span>
+                <span class="dir__hub-more">
+                  Про напрям <Icon name="arrowRight" size={18} />
+                </span>
+              </span>
+            </a>
+            {(() => {
+              const list = g.id === 'ortodontiya' ? [g.hub, ...g.items] : g.items;
+              const stack = list.length <= 2;
+              const filler = !stack && list.length % 2 === 1;
+              return (
+                <div class:list={['dir__items', { 'dir__items--stack': stack }]}>
+                  {list.map((s) => (
+                    <ServiceCard service={s} variant="plain" />
+                  ))}
+                  {filler && (
+                    <div class="dir__cta">
+                      <span class="icon-tile icon-tile--dark icon-tile--sm">
+                        <Icon name="stethoscope" size={22} />
+                      </span>
+                      <p class="dir__cta-title">Не впевнені, що саме потрібно?</p>
+                      <p class="dir__cta-text">Почніть з консультації — лікар оцінить ситуацію та запропонує варіанти лікування.</p>
+                      <button class="btn btn--white btn--sm" data-book data-book-service={g.hub.slug}>
+                        Записатися на консультацію
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section section--alt" aria-labelledby="sym-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Швидкий підбір</span>
+        <h2 id="sym-title">Не знаєте, яка послуга потрібна?</h2>
+        <p>Оберіть, що вас турбує, — і ми покажемо відповідне лікування.</p>
+      </div>
+      <ul class="sym">
+        {
+          symptoms.map((s) => {
+            const svc = getService(s.slug)!;
+            return (
+              <li>
+                <a href={serviceUrl(s.slug)} class="sym__item">
+                  <span class="icon-tile icon-tile--sm">
+                    <Icon name={s.icon} size={20} />
+                  </span>
+                  <span class="sym__body">
+                    <span class="sym__label">{s.label}</span>
+                    <span class="sym__svc">
+                      {svc.navTitle}
+                      {svc.priceFrom && <span class="tnum"> · від {formatPrice(svc.priceFrom)}</span>}
+                    </span>
+                  </span>
+                  <Icon name="arrowRight" size={18} class="sym__go" />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <CtaBand />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page-hero {
+    padding-block: 1.5rem clamp(3rem, 2rem + 3vw, 5rem);
+    background:
+      radial-gradient(60% 90% at 100% 0%, var(--brand-50) 0%, transparent 60%),
+      var(--bg);
+  }
+  .page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  .page-hero h1 {
+    font-size: var(--fs-3xl);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .jump {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .jump__item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: box-shadow 0.25s var(--ease), border-color 0.2s var(--ease), transform 0.25s var(--ease);
+  }
+  .jump__item:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .jump__item strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .jump__item small {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .dir {
+    scroll-margin-top: var(--header-h);
+  }
+  .dir__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+  .dir__hub {
+    position: relative;
+    display: flex;
+    min-height: 400px;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    color: #fff;
+    isolation: isolate;
+  }
+  .dir__hub-media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .dir__hub-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--ease-out);
+  }
+  .dir__hub:hover .dir__hub-media :global(img) {
+    transform: scale(1.04);
+  }
+  .dir__hub::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(14 47 51 / 0.95) 0%, rgb(14 47 51 / 0.6) 50%, rgb(14 47 51 / 0.1) 100%);
+    z-index: -1;
+  }
+  .dir__hub-body {
+    display: grid;
+    align-content: end;
+    justify-items: start;
+    gap: 0.65rem;
+    padding: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+  }
+  .eyebrow--light {
+    color: var(--brand-on-dark);
+  }
+  .dir__hub-title {
+    color: #fff;
+    font-size: var(--fs-2xl);
+  }
+  .dir__hub-text {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .dir__hub-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    font-weight: 700;
+    color: var(--brand-on-dark);
+  }
+  .dir__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .dir__items--stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dir__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 1.35rem;
+    border-radius: var(--r-lg);
+    background: var(--ink);
+    color: var(--on-dark-muted);
+  }
+  .dir__cta-title {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    line-height: 1.25;
+    color: #fff;
+  }
+  .dir__cta-text {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .dir__cta .btn {
+    margin-top: auto;
+  }
+
+  .sym {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .sym__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.9rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: box-shadow 0.25s var(--ease), border-color 0.2s var(--ease);
+  }
+  .sym__item:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+  }
+  .sym__body {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .sym__label {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .sym__svc {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .sym__item :global(.sym__go) {
+    color: var(--brand-text);
+    transition: transform 0.2s var(--ease);
+  }
+  .sym__item:hover :global(.sym__go) {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 1080px) {
+    .sym {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 980px) {
+    .page-hero__grid,
+    .dir__grid {
+      grid-template-columns: 1fr;
+    }
+    .dir__hub {
+      min-height: 320px;
+    }
+  }
+  @media (max-width: 640px) {
+    .jump,
+    .dir__items,
+    .sym {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

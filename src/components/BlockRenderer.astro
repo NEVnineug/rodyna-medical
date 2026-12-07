@@ -1,0 +1,408 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Block } from '../data/services/types';
+import { getService, serviceUrl } from '../data/services';
+
+interface Props {
+  blocks: Block[];
+}
+const { blocks } = Astro.props;
+---
+
+{
+  blocks.map((b) => {
+    switch (b.type) {
+      case 'text':
+        return (
+          <div class="b-text">
+            {b.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        );
+
+      case 'list':
+        return (
+          <div class="b-list">
+            {b.intro && <p class="b-intro">{b.intro}</p>}
+            <ul
+              class:list={[
+                'check-list',
+                { 'check-list--warn': b.style === 'warn', 'check-list--dot': b.style === 'dot', 'check-list--cols': b.cols === 2 },
+              ]}
+            >
+              {b.items.map((it) => (
+                <li>{it}</li>
+              ))}
+            </ul>
+            {b.outro && <p class="b-outro">{b.outro}</p>}
+          </div>
+        );
+
+      case 'cards':
+        return (
+          <div class="b-cards">
+            {b.intro && <p class="b-intro">{b.intro}</p>}
+            <ul class={`b-cards__grid b-cards__grid--${b.cols ?? 2}`}>
+              {b.items.map((c) => (
+                <li class="b-card">
+                  {c.icon && (
+                    <span class="icon-tile icon-tile--sm">
+                      <Icon name={c.icon} size={22} />
+                    </span>
+                  )}
+                  {c.tag && <span class="b-card__tag">{c.tag}</span>}
+                  <h3 class="b-card__title">{c.title}</h3>
+                  <p class="b-card__text">{c.text}</p>
+                </li>
+              ))}
+            </ul>
+            {b.outro && <p class="b-outro">{b.outro}</p>}
+          </div>
+        );
+
+      case 'steps':
+        return (
+          <div class="b-steps">
+            {b.intro && <p class="b-intro">{b.intro}</p>}
+            <ol class="b-steps__list">
+              {b.items.map((s, i) => (
+                <li class="b-step">
+                  <span class="b-step__num tnum" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div>
+                    <h3 class="b-step__title">{s.title}</h3>
+                    <p class="b-step__text">{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {b.outro && <p class="b-outro">{b.outro}</p>}
+          </div>
+        );
+
+      case 'compare':
+        return (
+          <div class="b-compare">
+            <div class="b-compare__grid">
+              {[b.left, b.right].map((col, i) => (
+                <div class:list={['b-compare__col', { 'b-compare__col--alt': i === 1 }]}>
+                  <h3 class="b-compare__title">{col.title}</h3>
+                  <ul class="check-list check-list--dot">
+                    {col.items.map((it) => (
+                      <li>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            {b.outro && <p class="b-outro">{b.outro}</p>}
+          </div>
+        );
+
+      case 'callout':
+        return (
+          <aside class={`b-callout b-callout--${b.tone ?? 'brand'}`}>
+            <span class="b-callout__icon" aria-hidden="true">
+              <Icon name={b.tone === 'info' ? 'info' : b.tone === 'calm' ? 'heart' : 'sparkle'} size={22} />
+            </span>
+            <div>
+              {b.title && <p class="b-callout__title">{b.title}</p>}
+              <p>{b.text}</p>
+            </div>
+          </aside>
+        );
+
+      case 'image':
+        return (
+          <figure class="b-figure">
+            <Image src={b.src} alt={b.alt} widths={[480, 760, 1040]} sizes="(max-width: 900px) 92vw, 760px" loading="lazy" />
+            {b.caption && <figcaption>{b.caption}</figcaption>}
+          </figure>
+        );
+
+      case 'links':
+        return (
+          <div class="b-links">
+            {b.intro && <p class="b-intro">{b.intro}</p>}
+            <ul class="b-links__list">
+              {b.items.map((l) => {
+                const s = getService(l.slug);
+                if (!s) return null;
+                return (
+                  <li>
+                    <a href={serviceUrl(s.slug)} class="b-link">
+                      <span class="icon-tile icon-tile--sm">
+                        <Icon name={s.icon} size={20} />
+                      </span>
+                      <span class="b-link__body">
+                        <span class="b-link__title">{s.navTitle}</span>
+                        <span class="b-link__text">{l.text ?? s.short}</span>
+                      </span>
+                      <Icon name="arrowRight" size={18} class="b-link__go" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+    }
+  })
+}
+
+<style>
+  .b-text {
+    display: grid;
+    gap: 1rem;
+    color: var(--text-2);
+  }
+  .b-intro {
+    margin-bottom: 1.1rem;
+    color: var(--text-2);
+  }
+  .b-outro {
+    margin-top: 1.1rem;
+    color: var(--text-2);
+  }
+
+  /* Cards */
+  .b-cards__grid {
+    display: grid;
+    gap: 1rem;
+  }
+  .b-cards__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .b-cards__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .b-cards__grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .b-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.35rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .b-card .icon-tile {
+    margin-bottom: 0.35rem;
+  }
+  .b-card__tag {
+    align-self: flex-start;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--teal);
+    background: var(--teal-50);
+    border-radius: var(--r-pill);
+    padding: 0.2rem 0.6rem;
+  }
+  .b-card__title {
+    font-size: 1.075rem;
+    line-height: 1.3;
+  }
+  .b-card__text {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  /* Steps */
+  .b-steps__list {
+    display: grid;
+    gap: 0;
+    counter-reset: none;
+  }
+  .b-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    gap: 1.1rem;
+    padding-bottom: 1.6rem;
+  }
+  .b-step:last-child {
+    padding-bottom: 0;
+  }
+  .b-step::before {
+    content: '';
+    position: absolute;
+    left: calc(1.625rem - 1px);
+    top: 3.25rem;
+    bottom: 0.2rem;
+    width: 2px;
+    background: repeating-linear-gradient(to bottom, var(--line-strong) 0 4px, transparent 4px 9px);
+  }
+  .b-step:last-child::before {
+    display: none;
+  }
+  .b-step__num {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+  }
+  .b-step__title {
+    font-size: 1.1rem;
+    padding-top: 0.75rem;
+  }
+  .b-step__text {
+    margin-top: 0.35rem;
+    color: var(--text-2);
+    font-size: 0.975rem;
+  }
+
+  /* Compare */
+  .b-compare__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  .b-compare__col {
+    padding: 1.5rem;
+    border-radius: var(--r-md);
+    background: var(--teal-50);
+  }
+  .b-compare__col--alt {
+    background: var(--brand-50);
+  }
+  .b-compare__title {
+    font-size: 1.125rem;
+    margin-bottom: 1rem;
+  }
+  .b-compare__col .check-list {
+    gap: 0.55rem;
+    font-size: 0.975rem;
+  }
+  .b-compare__col:not(.b-compare__col--alt) .check-list li::before {
+    background: var(--teal);
+  }
+
+  /* Callout */
+  .b-callout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--r-md);
+    background: var(--brand-50);
+    border: 1px solid var(--brand-100);
+    color: var(--text);
+  }
+  .b-callout--info {
+    background: var(--teal-50);
+    border-color: var(--teal-100);
+  }
+  .b-callout--calm {
+    background: var(--bg-2);
+    border-color: var(--line);
+  }
+  .b-callout__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--brand-strong);
+    box-shadow: var(--shadow-xs);
+  }
+  .b-callout--info .b-callout__icon {
+    color: var(--teal);
+  }
+  .b-callout__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.075rem;
+    margin-bottom: 0.25rem;
+  }
+
+  /* Figure */
+  .b-figure {
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    background: var(--sand);
+  }
+  .b-figure :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .b-figure figcaption {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  /* Links */
+  .b-links__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .b-link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    transition: border-color 0.2s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .b-link:hover {
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .b-link__body {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .b-link__title {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .b-link__text {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .b-link :global(.b-link__go) {
+    color: var(--brand-text);
+    transition: transform 0.2s var(--ease);
+  }
+  .b-link:hover :global(.b-link__go) {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 760px) {
+    .b-cards__grid--2,
+    .b-cards__grid--3,
+    .b-cards__grid--4,
+    .b-compare__grid,
+    .b-links__list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1180px) {
+    .b-cards__grid--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

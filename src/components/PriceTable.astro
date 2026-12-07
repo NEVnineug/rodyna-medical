@@ -1,0 +1,161 @@
+---
+import Icon from './Icon.astro';
+import { formatPrice, type PriceItem } from '../data/prices';
+
+interface Props {
+  title?: string;
+  icon?: string;
+  id?: string;
+  items: PriceItem[];
+  /** Режим кошторису: кнопки «додати» */
+  estimate?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { title, icon, id, items, estimate = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<section class="ptable" id={id} data-price-cat={id}>
+  {
+    title && (
+      <header class="ptable__head">
+        {icon && (
+          <span class="icon-tile icon-tile--sm">
+            <Icon name={icon} size={22} />
+          </span>
+        )}
+        <H class="ptable__title">{title}</H>
+        <span class="ptable__count" data-count>{items.length}</span>
+      </header>
+    )
+  }
+  <ul class="ptable__list">
+    {
+      items.map((it) => (
+        <li class="ptable__row" data-price-row data-name={`${it.name} ${it.note ?? ''}`.toLowerCase()} data-price={it.price}>
+          <div class="ptable__name">
+            <span>{it.name}</span>
+            {it.note && <small>{it.note}</small>}
+          </div>
+          <span class="ptable__dots" aria-hidden="true" />
+          <span class="ptable__price tnum">{formatPrice(it.price)}</span>
+          {estimate && (
+            <button class="ptable__add no-print" type="button" data-estimate-toggle aria-pressed="false" aria-label={`Додати до кошторису: ${it.name}`}>
+              <Icon name="plus" size={18} class="i-plus" />
+              <Icon name="check" size={18} class="i-check" />
+            </button>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .ptable {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+  }
+  .ptable__head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.15rem 1.35rem;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #fff, var(--bg));
+  }
+  .ptable__title {
+    font-size: 1.2rem;
+    flex: 1;
+  }
+  .ptable__count {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--bg-2);
+    border-radius: var(--r-pill);
+    padding: 0.2rem 0.6rem;
+  }
+  .ptable__list {
+    display: grid;
+  }
+  .ptable__row {
+    display: grid;
+    grid-template-columns: minmax(0, auto) 1fr auto auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.35rem;
+    border-top: 1px solid var(--line);
+    transition: background 0.2s var(--ease);
+  }
+  .ptable__row:first-child {
+    border-top: 0;
+  }
+  .ptable__row:hover {
+    background: var(--bg);
+  }
+  .ptable__row.is-selected {
+    background: var(--brand-50);
+  }
+  .ptable__name {
+    display: grid;
+    gap: 0.15rem;
+    line-height: 1.45;
+    font-size: 0.975rem;
+  }
+  .ptable__name small {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .ptable__dots {
+    border-bottom: 1.5px dotted var(--line-strong);
+    min-width: 1rem;
+  }
+  .ptable__price {
+    font-weight: 700;
+    white-space: nowrap;
+    font-size: 1rem;
+  }
+  .ptable__add {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    color: var(--text-2);
+    transition: all 0.2s var(--ease);
+  }
+  .ptable__add:hover {
+    border-color: var(--brand-strong);
+    color: var(--brand-strong);
+  }
+  .ptable__add :global(.i-check) {
+    display: none;
+  }
+  .ptable__add[aria-pressed='true'] {
+    background: var(--brand-strong);
+    border-color: var(--brand-strong);
+    color: #fff;
+  }
+  .ptable__add[aria-pressed='true'] :global(.i-check) {
+    display: block;
+  }
+  .ptable__add[aria-pressed='true'] :global(.i-plus) {
+    display: none;
+  }
+  @media (max-width: 620px) {
+    .ptable__row {
+      grid-template-columns: 1fr auto auto;
+      padding: 0.85rem 1rem;
+    }
+    .ptable__dots {
+      display: none;
+    }
+    .ptable__head {
+      padding: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/geologica';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BookingDialog from '../components/BookingDialog.astro';
+import MobileBar from '../components/MobileBar.astro';
+import { site, locations } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  /** Додаткові JSON-LD обʼєкти */
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  /** Активний пункт меню */
+  nav?: 'home' | 'services' | 'doctors' | 'prices' | 'about' | 'contacts';
+}
+
+const { title, description, image, schema = [], noindex = false, nav } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = image ? new URL(image, Astro.site ?? site.url).href : undefined;
+
+const dayMap: Record<string, string[]> = {
+  'Пн–Пт': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  Сб: ['Saturday'],
+};
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dentist',
+  '@id': `${site.url}/#dentist`,
+  name: site.fullName,
+  alternateName: 'Стоматологія «Родина»',
+  url: site.url,
+  telephone: site.phone,
+  email: site.email,
+  logo: new URL('/favicon.svg', Astro.site ?? site.url).href,
+  priceRange: '₴₴',
+  currenciesAccepted: 'UAH',
+  medicalSpecialty: 'Dentistry',
+  parentOrganization: { '@type': 'MedicalOrganization', name: site.network, url: site.url },
+  sameAs: [site.socials.facebook, site.socials.instagram],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: locations[0].street,
+    addressLocality: 'Львів',
+    postalCode: locations[0].postal,
+    addressCountry: 'UA',
+  },
+  location: locations.map((l) => ({
+    '@type': 'Place',
+    name: `Медичний центр «Родина» — ${l.short}`,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: l.street,
+      addressLocality: 'Львів',
+      postalCode: l.postal,
+      addressCountry: 'UA',
+    },
+    hasMap: l.mapLink,
+    openingHoursSpecification: l.hours
+      .filter((h) => dayMap[h.days])
+      .map((h) => {
+        const [opens, closes] = h.time.split('–');
+        return { '@type': 'OpeningHoursSpecification', dayOfWeek: dayMap[h.days], opens, closes };
+      }),
+  })),
+};
+const allSchema = [orgSchema, ...schema];
+---
+
+<!doctype html>
+<html lang="uk" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#fbf8f4" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:site_name" content={site.fullName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.replace('no-js', 'js');
+    </script>
+    {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Перейти до змісту</a>
+    <Header active={nav} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <BookingDialog />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

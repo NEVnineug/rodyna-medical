@@ -1,0 +1,215 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DoctorCard from '../../components/DoctorCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { doctors, doctorGroups, yearsLabel } from '../../data/doctors';
+
+const filters = [
+  { id: 'all', label: 'Усі лікарі', count: doctors.length },
+  ...doctorGroups.map((g) => ({ ...g, count: doctors.filter((d) => d.group.includes(g.id)).length })),
+].filter((f) => f.count > 0);
+
+const totalYears = doctors.reduce((n, d) => n + d.experience, 0);
+
+const points = [
+  { icon: 'users', title: 'Командний підхід', text: 'Складні випадки терапевт, хірург, ортопед і ортодонт обговорюють разом.' },
+  { icon: 'graduation', title: 'Постійне навчання', text: 'Стажування в Україні та за кордоном, курси з сучасних методик.' },
+  { icon: 'child', title: 'Приймаємо дітей', text: 'Ортодонт консультує дітей від 10 років, терапевти — пацієнтів від 16.' },
+];
+---
+
+<Base
+  title="Лікарі-стоматологи у Львові — команда стоматології «Родина»"
+  description="Лікарі-стоматологи медичного центру «Родина» у Львові: терапевти, хірурги-імплантологи, ортопед та ортодонт. Досвід, освіта, послуги і запис онлайн до конкретного лікаря."
+  nav="doctors"
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Лікарі' }]} />
+      <div class="page-hero__grid">
+        <div class="stack" style="--stack:1.1rem">
+          <span class="eyebrow">Команда</span>
+          <h1>Лікарі-стоматологи</h1>
+          <p class="lead">
+            {doctors.length} лікарів різних спеціалізацій із сумарним стажем понад {yearsLabel(totalYears)}. Оберіть свого лікаря або залиште заявку
+            — адміністратор підбере спеціаліста під вашу ситуацію.
+          </p>
+        </div>
+        <ul class="points">
+          {
+            points.map((p) => (
+              <li>
+                <span class="icon-tile icon-tile--sm">
+                  <Icon name={p.icon} size={20} />
+                </span>
+                <span>
+                  <strong>{p.title}</strong>
+                  <span>{p.text}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-label="Список лікарів">
+    <div class="container">
+      <div class="filters" role="group" aria-label="Фільтр за спеціалізацією" data-doc-filters>
+        {
+          filters.map((f, i) => (
+            <button type="button" class="filter" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {f.label} <span class="filter__count">{f.count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite" data-doc-status></p>
+      <div class="doc-grid" data-doc-grid>
+        {doctors.map((d) => <DoctorCard doctor={d} headingLevel="h2" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <CtaBand title="Не знаєте, до якого лікаря звернутися?" text="Залиште заявку — адміністратор уточнить, що вас турбує, і запише до потрібного спеціаліста в зручній для вас клініці." />
+    </div>
+  </section>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-doc-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-doc-grid]');
+  const status = document.querySelector<HTMLElement>('[data-doc-status]');
+  if (root && grid) {
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-groups]')];
+    const apply = (id: string) => {
+      let n = 0;
+      cards.forEach((c) => {
+        const show = id === 'all' || (c.dataset.groups ?? '').split(' ').includes(id);
+        c.hidden = !show;
+        if (show) n++;
+      });
+      root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+      if (status) status.textContent = `Показано лікарів: ${n}`;
+    };
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      apply(btn.dataset.filter!);
+      history.replaceState(null, '', btn.dataset.filter === 'all' ? location.pathname : `#${btn.dataset.filter}`);
+    });
+    const initial = location.hash.slice(1);
+    if (initial && root.querySelector(`[data-filter="${CSS.escape(initial)}"]`)) apply(initial);
+  }
+</script>
+
+<style>
+  .page-hero {
+    padding-block: 1.5rem clamp(3rem, 2rem + 3vw, 4.5rem);
+    background:
+      radial-gradient(60% 90% at 100% 0%, var(--brand-50) 0%, transparent 60%),
+      var(--bg);
+  }
+  .page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  .page-hero h1 {
+    font-size: var(--fs-3xl);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .points {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .points li {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+  .points strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  .points li span:last-child span {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border-radius: var(--r-pill);
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    transition: all 0.2s var(--ease);
+  }
+  .filter:hover {
+    border-color: var(--ink);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .filter__count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--r-pill);
+    background: var(--bg-2);
+    color: var(--text);
+    font-size: 0.75rem;
+  }
+  .filter[aria-pressed='true'] .filter__count {
+    background: rgb(255 255 255 / 0.15);
+    color: #fff;
+  }
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .doc-grid > :global([hidden]) {
+    display: none;
+  }
+  @media (max-width: 1180px) {
+    .doc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .page-hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .doc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .doc-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

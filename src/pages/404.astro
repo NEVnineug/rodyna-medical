@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { directionGroups, getService, serviceUrl } from '../data/services';
+import { site } from '../data/site';
+
+const links = directionGroups.map((g) => getService(g.hub)!);
+---
+
+<Base title="Сторінку не знайдено | Стоматологія «Родина»" description="Сторінку не знайдено." noindex>
+  <section class="nf">
+    <div class="container nf__inner">
+      <span class="nf__code" aria-hidden="true">4<span class="nf__tooth"><Icon name="tooth" size={88} stroke={1.5} /></span>4</span>
+      <h1>Цю сторінку не знайдено</h1>
+      <p class="lead">Можливо, посилання застаріло після оновлення сайту. Ось куди можна перейти:</p>
+      <div class="btn-row nf__actions">
+        <a href="/" class="btn btn--primary btn--lg">На головну</a>
+        <a href="/poslugy/" class="btn btn--ghost btn--lg">Усі послуги</a>
+        <a href={`tel:${site.phone}`} class="btn btn--ghost btn--lg"><Icon name="phone" size={18} /> {site.phoneDisplay}</a>
+      </div>
+      <ul class="nf__links">
+        {
+          links.map((s) => (
+            <li>
+              <a href={serviceUrl(s.slug)} class="chip">
+                <Icon name={s.icon} size={18} /> {s.navTitle}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href="/tsiny/" class="chip"><Icon name="receipt" size={18} /> Ціни</a></li>
+        <li><a href="/likari/" class="chip"><Icon name="users" size={18} /> Лікарі</a></li>
+        <li><a href="/kontakty/" class="chip"><Icon name="mapPin" size={18} /> Контакти</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
+    background:
+      radial-gradient(50% 70% at 50% 0%, var(--brand-50) 0%, transparent 70%),
+      var(--bg);
+  }
+  .nf__inner {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1.25rem;
+  }
+  .nf__code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(5rem, 3rem + 10vw, 9rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .nf__tooth {
+    display: grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: var(--brand-strong);
+    color: #fff;
+  }
+  .nf__tooth :global(.icon) {
+    width: 0.62em;
+    height: 0.62em;
+  }
+  .nf h1 {
+    font-size: var(--fs-2xl);
+  }
+  .nf .lead {
+    max-width: 52ch;
+  }
+  .nf__actions {
+    justify-content: center;
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+</style>

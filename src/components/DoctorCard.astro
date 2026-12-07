@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Doctor } from '../data/doctors';
+import { yearsLabel } from '../data/doctors';
+
+interface Props {
+  doctor: Doctor;
+  compact?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { doctor: d, compact = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+
+<article class:list={['doc-card', { 'doc-card--compact': compact }]} data-groups={d.group.join(' ')}>
+  <a href={`/likari/${d.slug}/`} class="doc-card__photo" tabindex="-1" aria-hidden="true">
+    <Image
+      src={d.photo}
+      alt=""
+      widths={[320, 480, 640]}
+      sizes="(max-width: 680px) 90vw, (max-width: 1080px) 45vw, 300px"
+      style={`object-position:${d.focus ?? '50% 20%'}`}
+      loading="lazy"
+    />
+    <span class="doc-card__exp">
+      <Icon name="award" size={16} />
+      Стаж {yearsLabel(d.experience)}
+    </span>
+  </a>
+  <div class="doc-card__body">
+    <p class="doc-card__role">{d.role}</p>
+    <H class="doc-card__name">
+      <a href={`/likari/${d.slug}/`}>{d.name}</a>
+    </H>
+    {
+      !compact && (
+        <ul class="doc-card__tags">
+          {d.services.slice(0, 3).map((s) => (
+            <li>{s}</li>
+          ))}
+        </ul>
+      )
+    }
+    <div class="doc-card__actions">
+      <button class="btn btn--dark btn--sm" data-book data-book-doctor={d.slug}>Записатися</button>
+      <a href={`/likari/${d.slug}/`} class="link">Профіль <Icon name="arrowRight" size={16} /></a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .doc-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .doc-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    border-color: transparent;
+  }
+  .doc-card__photo {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 4.4;
+    overflow: hidden;
+    background: linear-gradient(180deg, #eef0ee, #e2e5e3);
+  }
+  .doc-card__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .doc-card:hover .doc-card__photo img {
+    transform: scale(1.04);
+  }
+  .doc-card__exp {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--r-pill);
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(6px);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .doc-card__exp :global(.icon) {
+    color: var(--brand);
+  }
+  .doc-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.25rem 1.35rem;
+    flex: 1;
+  }
+  .doc-card__role {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--brand-text);
+    letter-spacing: 0.01em;
+  }
+  .doc-card__name {
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+  .doc-card__name a::after {
+    content: '';
+  }
+  .doc-card__name a:hover {
+    color: var(--brand-text);
+  }
+  .doc-card__tags {
+    display: grid;
+    gap: 0.3rem;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .doc-card__tags li {
+    position: relative;
+    padding-left: 0.9rem;
+  }
+  .doc-card__tags li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .doc-card__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+  }
+</style>

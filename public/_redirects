@@ -1,0 +1,49 @@
+# Переадресація старих URL (Netlify / Cloudflare Pages). 301 — постійна.
+# Старі сторінки послуг: /project/<slug>/ → /poslugy/<slug>/
+
+/project/stomatologiya-u-lvovi/  /  301
+/project/stomatologiya-u-lvovi  /  301
+/project/terapevtychna-stomatolohiya-u-lvovi/  /poslugy/terapevtychna-stomatolohiya-u-lvovi/  301
+/project/terapevtychna-stomatolohiya-u-lvovi  /poslugy/terapevtychna-stomatolohiya-u-lvovi/  301
+/project/khirurhichna-stomatolohiya-u-lvovi/  /poslugy/khirurhichna-stomatolohiya-u-lvovi/  301
+/project/khirurhichna-stomatolohiya-u-lvovi  /poslugy/khirurhichna-stomatolohiya-u-lvovi/  301
+/project/ortopedychna-stomatolohiya-u-lvovi/  /poslugy/ortopedychna-stomatolohiya-u-lvovi/  301
+/project/ortopedychna-stomatolohiya-u-lvovi  /poslugy/ortopedychna-stomatolohiya-u-lvovi/  301
+/project/ortodontiya-u-lvovi/  /poslugy/ortodontiya-u-lvovi/  301
+/project/ortodontiya-u-lvovi  /poslugy/ortodontiya-u-lvovi/  301
+/project/hnatololiya-u-lvovi/  /poslugy/hnatolohiya-u-lvovi/  301
+/project/hnatololiya-u-lvovi  /poslugy/hnatolohiya-u-lvovi/  301
+/project/implantaciya-zubiv-u-lvovi/  /poslugy/implantaciya-zubiv-u-lvovi/  301
+/project/implantaciya-zubiv-u-lvovi  /poslugy/implantaciya-zubiv-u-lvovi/  301
+/project/koronky-na-zuby-u-lvovi/  /poslugy/koronky-na-zuby-u-lvovi/  301
+/project/koronky-na-zuby-u-lvovi  /poslugy/koronky-na-zuby-u-lvovi/  301
+/project/viniry-u-lvovi/  /poslugy/viniry-u-lvovi/  301
+/project/viniry-u-lvovi  /poslugy/viniry-u-lvovi/  301
+/project/plombuvannya-zubiv/  /poslugy/plombuvannya-zubiv/  301
+/project/plombuvannya-zubiv  /poslugy/plombuvannya-zubiv/  301
+/project/profesiyna-hihiyena-zubiv-ta-rotovoyi-porozhnyny/  /poslugy/profesiyna-hihiyena-zubiv/  301
+/project/profesiyna-hihiyena-zubiv-ta-rotovoyi-porozhnyny  /poslugy/profesiyna-hihiyena-zubiv/  301
+/project/likuvannya-zubiv-pid-mikroskopom-u-lvovi/  /poslugy/likuvannya-zubiv-pid-mikroskopom-u-lvovi/  301
+/project/likuvannya-zubiv-pid-mikroskopom-u-lvovi  /poslugy/likuvannya-zubiv-pid-mikroskopom-u-lvovi/  301
+/project/hudozhnya-restavraciya-zubiv-u-lvovi/  /poslugy/hudozhnya-restavraciya-zubiv-u-lvovi/  301
+/project/hudozhnya-restavraciya-zubiv-u-lvovi  /poslugy/hudozhnya-restavraciya-zubiv-u-lvovi/  301
+/project/vydalennya-zuba-u-lvovi/  /poslugy/vydalennya-zuba-u-lvovi/  301
+/project/vydalennya-zuba-u-lvovi  /poslugy/vydalennya-zuba-u-lvovi/  301
+/project/vydalennya-zuba-mudrosti-pid-zahalnym-narkozom/  /poslugy/vydalennya-zuba-mudrosti-pid-narkozom/  301
+/project/vydalennya-zuba-mudrosti-pid-zahalnym-narkozom  /poslugy/vydalennya-zuba-mudrosti-pid-narkozom/  301
+
+# Профілі лікарів: /profile/<slug>/ → /likari/<slug>/
+/profile/chulinda-anastasiya-olegivna/  /likari/chulinda-anastasiya-olegivna/  301
+/profile/chulinda-anastasiya-olegivna  /likari/chulinda-anastasiya-olegivna/  301
+/profile/kudyk-volodymyr-volodymyrovych/  /likari/kudyk-volodymyr-volodymyrovych/  301
+/profile/kudyk-volodymyr-volodymyrovych  /likari/kudyk-volodymyr-volodymyrovych/  301
+/profile/kozar-andrij-andrijovych/  /likari/kozar-andrij-andrijovych/  301
+/profile/kozar-andrij-andrijovych  /likari/kozar-andrij-andrijovych/  301
+/profile/klofa-nazar-tarasovych/  /likari/klofa-nazar-tarasovych/  301
+/profile/klofa-nazar-tarasovych  /likari/klofa-nazar-tarasovych/  301
+/profile/shkitak-hrystyna-myhajlivna/  /likari/shkitak-hrystyna-myhajlivna/  301
+/profile/shkitak-hrystyna-myhajlivna  /likari/shkitak-hrystyna-myhajlivna/  301
+/profile/kozakevych-vitalij-valentynovych/  /likari/kozakevych-vitalij-valentynovych/  301
+/profile/kozakevych-vitalij-valentynovych  /likari/kozakevych-vitalij-valentynovych/  301
+/profile/koczovska-sofiya-igorivna/  /likari/koczovska-sofiya-igorivna/  301
+/profile/koczovska-sofiya-igorivna  /likari/koczovska-sofiya-igorivna/  301

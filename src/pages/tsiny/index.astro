@@ -1,0 +1,754 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PriceTable from '../../components/PriceTable.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { priceCategories, totalPriceItems, formatPrice } from '../../data/prices';
+import { site } from '../../data/site';
+
+const minConsult = Math.min(...priceCategories.find((c) => c.id === 'konsultatsii')!.items.filter((i) => /Консультація/.test(i.name)).map((i) => i.price));
+---
+
+<Base
+  title="Ціни на стоматологію у Львові 2026 — повний прайс | Стоматологія «Родина»"
+  description={`Відкритий прайс стоматології «Родина» у Львові: ${totalPriceItems} позицій — консультації, гігієна, лікування карієсу та каналів, видалення, імплантація, коронки, вініри, брекети. Калькулятор кошторису онлайн.`}
+  nav="prices"
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Ціни' }]} />
+      <div class="page-hero__grid">
+        <div class="stack" style="--stack:1.1rem">
+          <span class="eyebrow">Прозорі ціни</span>
+          <h1>Ціни на стоматологічні послуги</h1>
+          <p class="lead">
+            Повний прайс із {totalPriceItems} позицій. Знайдіть потрібну послугу, позначте її <span class="inline-add"><Icon name="plus" size={14} /></span> — і
+            отримаєте орієнтовний кошторис, який можна роздрукувати або взяти на консультацію.
+          </p>
+        </div>
+        <div class="hero-cards">
+          <div class="hero-card">
+            <span class="hero-card__value tnum">{formatPrice(minConsult)}</span>
+            <span class="hero-card__label">консультація лікаря</span>
+          </div>
+          <div class="hero-card">
+            <span class="hero-card__value tnum">{totalPriceItems}</span>
+            <span class="hero-card__label">позицій у прайсі</span>
+          </div>
+          <div class="hero-card hero-card--wide">
+            <Icon name="shield" size={22} />
+            <span>Кошторис погоджуємо до початку лікування — без неочікуваних доплат</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white prices-section">
+    <div class="container prices-layout">
+      <aside class="cats">
+        <div class="search">
+          <Icon name="search" size={20} />
+          <label for="price-search" class="visually-hidden">Пошук послуги</label>
+          <input id="price-search" type="search" placeholder="Пошук: пломба, коронка…" autocomplete="off" data-price-search />
+          <button type="button" class="search__clear" aria-label="Очистити пошук" data-search-clear hidden><Icon name="x" size={18} /></button>
+        </div>
+        <nav class="cats__nav" aria-label="Категорії прайсу" data-toc>
+          <ol>
+            {
+              priceCategories.map((c) => (
+                <li>
+                  <a href={`#${c.id}`} data-cat-link={c.id}>
+                    <Icon name={c.icon} size={18} />
+                    <span>{c.short}</span>
+                    <span class="cats__count" data-cat-count={c.id}>{c.items.length}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <div class="tables">
+        <p class="search-status" aria-live="polite" data-search-status></p>
+        <div class="empty" data-search-empty hidden>
+          <Icon name="search" size={28} />
+          <p><strong>Нічого не знайдено.</strong> Спробуйте інше слово або зателефонуйте — підкажемо вартість.</p>
+          <a href={`tel:${site.phone}`} class="btn btn--dark btn--sm"><Icon name="phone" size={16} /> {site.phoneDisplay}</a>
+        </div>
+        {priceCategories.map((c) => <PriceTable id={c.id} title={c.title} icon={c.icon} items={c.items} estimate headingLevel="h2" />)}
+
+        <p class="disclaimer">
+          <Icon name="info" size={18} />
+          <span>
+            Ціни вказані в гривнях і не є публічною офертою. Вартість лікування визначає лікар після огляду та діагностики — вона залежить від
+            клінічної ситуації, обсягу роботи та обраних матеріалів. Актуальні ціни уточнюйте в адміністратора.
+          </span>
+        </p>
+
+        <section id="koshtorys" class="estimate" aria-labelledby="est-title" data-estimate>
+          <div class="estimate__head">
+            <span class="icon-tile"><Icon name="calculator" size={24} /></span>
+            <div>
+              <h2 id="est-title">Ваш кошторис</h2>
+              <p class="estimate__sub">Орієнтовний розрахунок · <span data-estimate-date></span></p>
+            </div>
+          </div>
+          <div class="estimate__empty" data-estimate-empty>
+            <p>Кошторис порожній. Натисніть <span class="inline-add"><Icon name="plus" size={14} /></span> біля послуги в прайсі, щоб додати її сюди.</p>
+          </div>
+          <ul class="estimate__list" data-estimate-list></ul>
+          <div class="estimate__total" data-estimate-totalrow hidden>
+            <span>Разом</span>
+            <strong class="tnum" data-estimate-sum>0 ₴</strong>
+          </div>
+          <div class="estimate__actions no-print" data-estimate-actions hidden>
+            <button type="button" class="btn btn--primary" data-book data-book-service="">Записатися на консультацію</button>
+            <button type="button" class="btn btn--ghost" data-estimate-print><Icon name="printer" size={18} /> Роздрукувати</button>
+            <button type="button" class="btn btn--ghost" data-estimate-clear><Icon name="trash" size={18} /> Очистити</button>
+          </div>
+          <p class="estimate__note">Це попередній розрахунок за прайсом. Остаточний план і вартість лікування лікар узгодить з вами після огляду.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <div class="est-bar no-print" data-estimate-bar hidden>
+    <div class="est-bar__inner">
+      <span class="est-bar__info">
+        <Icon name="calculator" size={20} />
+        <span><span data-estimate-count>0</span> у кошторисі</span>
+      </span>
+      <strong class="est-bar__sum tnum" data-estimate-sum>0 ₴</strong>
+      <a href="#koshtorys" class="btn btn--white btn--sm">Переглянути</a>
+    </div>
+  </div>
+
+  <section class="section section--tight no-print">
+    <div class="container">
+      <CtaBand title="Отримайте точний план лікування" text="На консультації лікар проведе огляд, за потреби — рентген, і складе покроковий план з кошторисом. Консультація — від 600 ₴." />
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { formatPrice } from '../../data/prices';
+
+  const KEY = 'rodyna-estimate-v1';
+  type Entry = { name: string; price: number; qty: number };
+
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-price-row]')];
+  const tables = [...document.querySelectorAll<HTMLElement>('[data-price-cat]')];
+  const search = document.querySelector<HTMLInputElement>('[data-price-search]');
+  const clearBtn = document.querySelector<HTMLButtonElement>('[data-search-clear]');
+  const status = document.querySelector<HTMLElement>('[data-search-status]');
+  const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+
+  /* ---------- Пошук ---------- */
+  const norm = (s: string) => s.toLowerCase().replace(/[’'ʼ`]/g, '').replace(/ё/g, 'е').trim();
+  const rowName = (r: HTMLElement) => r.querySelector('.ptable__name span')?.textContent?.trim() ?? '';
+  const rowSearch = rows.map((r) => ({ el: r, text: norm(r.dataset.name ?? '') }));
+
+  let t: number | undefined;
+  const runSearch = () => {
+    const q = norm(search?.value ?? '');
+    const words = q.split(/\s+/).filter(Boolean);
+    let total = 0;
+    rowSearch.forEach(({ el, text }) => {
+      const show = !words.length || words.every((w) => text.includes(w));
+      el.hidden = !show;
+      if (show) total++;
+    });
+    tables.forEach((tb) => {
+      const visible = tb.querySelectorAll('[data-price-row]:not([hidden])').length;
+      tb.hidden = visible === 0;
+      const id = tb.dataset.priceCat!;
+      const c = tb.querySelector<HTMLElement>('[data-count]');
+      if (c) c.textContent = String(visible);
+      const navCount = document.querySelector<HTMLElement>(`[data-cat-count="${id}"]`);
+      if (navCount) navCount.textContent = String(visible);
+      document.querySelector(`[data-cat-link="${id}"]`)?.classList.toggle('is-empty', visible === 0);
+    });
+    if (clearBtn) clearBtn.hidden = !q;
+    if (empty) empty.hidden = total > 0;
+    if (status) status.textContent = q ? `Знайдено позицій: ${total}` : '';
+  };
+  search?.addEventListener('input', () => {
+    clearTimeout(t);
+    t = window.setTimeout(runSearch, 120);
+  });
+  clearBtn?.addEventListener('click', () => {
+    if (!search) return;
+    search.value = '';
+    runSearch();
+    search.focus();
+  });
+
+  /* ---------- Кошторис ---------- */
+  let est: Entry[] = [];
+  try {
+    est = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    if (!Array.isArray(est)) est = [];
+  } catch {
+    est = [];
+  }
+
+  const list = document.querySelector<HTMLUListElement>('[data-estimate-list]')!;
+  const bar = document.querySelector<HTMLElement>('[data-estimate-bar]');
+  const save = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(est));
+    } catch {
+      /* приватний режим — ігноруємо */
+    }
+  };
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const render = () => {
+    const sum = est.reduce((n, e) => n + e.price * e.qty, 0);
+    const count = est.reduce((n, e) => n + e.qty, 0);
+    list.innerHTML = est
+      .map(
+        (e, i) => `
+        <li class="est-item">
+          <span class="est-item__name">${esc(e.name)}</span>
+          <span class="est-item__qty">
+            <button type="button" data-qty="-1" data-i="${i}" aria-label="Зменшити кількість: ${esc(e.name)}">−</button>
+            <span class="tnum" aria-label="Кількість">${e.qty}</span>
+            <button type="button" data-qty="1" data-i="${i}" aria-label="Збільшити кількість: ${esc(e.name)}">+</button>
+          </span>
+          <span class="est-item__price tnum">${formatPrice(e.price * e.qty)}</span>
+          <button type="button" class="est-item__rm" data-rm="${i}" aria-label="Прибрати: ${esc(e.name)}">×</button>
+        </li>`,
+      )
+      .join('');
+    document.querySelectorAll('[data-estimate-sum]').forEach((el) => (el.textContent = formatPrice(sum)));
+    document.querySelectorAll('[data-estimate-count]').forEach((el) => {
+      const m10 = count % 10,
+        m100 = count % 100;
+      const w = m10 === 1 && m100 !== 11 ? 'позиція' : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? 'позиції' : 'позицій';
+      el.textContent = `${count} ${w}`;
+    });
+    const has = est.length > 0;
+    document.querySelector<HTMLElement>('[data-estimate-empty]')!.hidden = has;
+    document.querySelector<HTMLElement>('[data-estimate-totalrow]')!.hidden = !has;
+    document.querySelector<HTMLElement>('[data-estimate-actions]')!.hidden = !has;
+    if (bar) bar.hidden = !has || estInView;
+    document.body.classList.toggle('has-est-bar', has);
+    const names = new Set(est.map((e) => e.name));
+    rows.forEach((r) => {
+      const on = names.has(rowName(r));
+      r.classList.toggle('is-selected', on);
+      r.querySelector('[data-estimate-toggle]')?.setAttribute('aria-pressed', String(on));
+    });
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const tog = target.closest<HTMLButtonElement>('[data-estimate-toggle]');
+    if (tog) {
+      const row = tog.closest<HTMLElement>('[data-price-row]')!;
+      const name = rowName(row);
+      const idx = est.findIndex((x) => x.name === name);
+      if (idx >= 0) est.splice(idx, 1);
+      else est.push({ name, price: Number(row.dataset.price), qty: 1 });
+      save();
+      render();
+      return;
+    }
+    const q = target.closest<HTMLButtonElement>('[data-qty]');
+    if (q) {
+      const i = Number(q.dataset.i);
+      est[i].qty = Math.max(1, Math.min(32, est[i].qty + Number(q.dataset.qty)));
+      save();
+      render();
+      list.querySelector<HTMLButtonElement>(`[data-qty="${q.dataset.qty}"][data-i="${i}"]`)?.focus();
+      return;
+    }
+    const rm = target.closest<HTMLButtonElement>('[data-rm]');
+    if (rm) {
+      est.splice(Number(rm.dataset.rm), 1);
+      save();
+      render();
+      return;
+    }
+    if (target.closest('[data-estimate-clear]')) {
+      est = [];
+      save();
+      render();
+      return;
+    }
+    if (target.closest('[data-estimate-print]')) window.print();
+  });
+
+  /* Ховаємо плаваючу панель, коли сам кошторис на екрані */
+  let estInView = false;
+  const estSection = document.querySelector('[data-estimate]');
+  if (estSection && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      ([en]) => {
+        estInView = en.isIntersecting;
+        if (bar) bar.hidden = est.length === 0 || estInView;
+      },
+      { threshold: 0.15 },
+    ).observe(estSection);
+  }
+
+  const dateEl = document.querySelector('[data-estimate-date]');
+  if (dateEl) dateEl.textContent = new Date().toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  render();
+</script>
+
+<style>
+  .page-hero {
+    padding-block: 1.5rem clamp(3rem, 2rem + 3vw, 4.5rem);
+    background:
+      radial-gradient(60% 90% at 100% 0%, var(--brand-50) 0%, transparent 60%),
+      var(--bg);
+  }
+  .page-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: end;
+    margin-top: clamp(1.5rem, 1rem + 2vw, 3rem);
+  }
+  .page-hero h1 {
+    font-size: var(--fs-3xl);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  .inline-add {
+    display: inline-grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    vertical-align: -0.2em;
+    background: var(--surface);
+  }
+  .hero-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.85rem;
+  }
+  .hero-card {
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .hero-card__value {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-xl);
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .hero-card__label {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .hero-card--wide {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-dark);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .hero-card--wide :global(.icon) {
+    color: var(--brand-on-dark);
+    flex: none;
+  }
+
+  .prices-section {
+    padding-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .prices-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .cats {
+    position: sticky;
+    top: calc(var(--header-h) + 1.25rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search > :global(.icon) {
+    position: absolute;
+    left: 1rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    height: 52px;
+    padding: 0 2.75rem 0 2.85rem;
+    border-radius: var(--r-pill);
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font: inherit;
+    font-size: 0.975rem;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .search input:focus {
+    outline: none;
+    border-color: var(--brand-strong);
+    box-shadow: 0 0 0 4px rgb(231 96 12 / 0.15);
+  }
+  .search input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search__clear {
+    position: absolute;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--muted);
+  }
+  .search__clear:hover {
+    background: var(--bg-2);
+    color: var(--text);
+  }
+  .cats__nav ol {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .cats__nav a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--r-sm);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .cats__nav a :global(.icon) {
+    color: var(--muted);
+  }
+  .cats__nav a:hover {
+    background: var(--bg);
+    color: var(--text);
+  }
+  .cats__nav a:global(.is-active) {
+    background: var(--brand-50);
+    color: var(--brand-text);
+  }
+  .cats__nav a:global(.is-active) :global(.icon) {
+    color: var(--brand);
+  }
+  .cats__nav a:global(.is-empty) {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .cats__count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .tables {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+  }
+  .tables > :global(section[data-price-cat]) {
+    scroll-margin-top: calc(var(--header-h) + 1.25rem);
+  }
+  .tables :global([hidden]) {
+    display: none !important;
+  }
+  .search-status:empty {
+    display: none;
+  }
+  .search-status {
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.85rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border-radius: var(--r-lg);
+    border: 1.5px dashed var(--line-strong);
+    color: var(--muted);
+  }
+  .disclaimer {
+    display: flex;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .disclaimer :global(.icon) {
+    flex: none;
+    margin-top: 0.15rem;
+  }
+
+  /* Кошторис */
+  .estimate {
+    scroll-margin-top: calc(var(--header-h) + 1.25rem);
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.35rem, 1rem + 1.5vw, 2.25rem);
+    border-radius: var(--r-lg);
+    background: var(--bg);
+    border: 1.5px solid var(--line-strong);
+  }
+  .estimate__head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .estimate__head h2 {
+    font-size: var(--fs-xl);
+  }
+  .estimate__sub {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .estimate__empty {
+    padding: 1.25rem;
+    border-radius: var(--r-md);
+    border: 1.5px dashed var(--line-strong);
+    color: var(--muted);
+    text-align: center;
+  }
+  .estimate__list {
+    display: grid;
+  }
+  .estimate__list:empty {
+    display: none;
+  }
+  .estimate__list :global(.est-item) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .estimate__list :global(.est-item__name) {
+    line-height: 1.4;
+  }
+  .estimate__list :global(.est-item__qty) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 700;
+  }
+  .estimate__list :global(.est-item__qty button),
+  .estimate__list :global(.est-item__rm) {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+  .estimate__list :global(.est-item__qty button:hover) {
+    border-color: var(--ink);
+  }
+  .estimate__list :global(.est-item__qty .tnum) {
+    min-width: 1.5rem;
+    text-align: center;
+  }
+  .estimate__list :global(.est-item__price) {
+    font-weight: 700;
+    min-width: 6.5rem;
+    text-align: right;
+  }
+  .estimate__list :global(.est-item__rm) {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1.35rem;
+  }
+  .estimate__list :global(.est-item__rm:hover) {
+    background: #fdf0ec;
+    color: var(--danger);
+  }
+  .estimate__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+  }
+  .estimate__total strong {
+    font-size: var(--fs-xl);
+    color: var(--brand-text);
+  }
+  .estimate__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .estimate__note {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .est-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    z-index: 60;
+    transform: translateX(-50%);
+    width: min(560px, calc(100% - 2rem));
+  }
+  .est-bar__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.25rem;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+  }
+  .est-bar__info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    font-size: 0.9375rem;
+    color: var(--on-dark-muted);
+  }
+  .est-bar__info :global(.icon) {
+    color: var(--brand-on-dark);
+  }
+  .est-bar__sum {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+  }
+  :global(body.has-est-bar) {
+    padding-bottom: 5rem;
+  }
+
+  @media (max-width: 1080px) {
+    .prices-layout {
+      grid-template-columns: 1fr;
+    }
+    .cats {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 20;
+      margin-inline: calc(var(--gutter) * -1);
+      padding: 0.75rem var(--gutter);
+      background: rgb(255 255 255 / 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      gap: 0.6rem;
+    }
+    .search input {
+      height: 46px;
+    }
+    .cats__nav {
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+    }
+    .cats__nav::-webkit-scrollbar {
+      display: none;
+    }
+    .cats__nav ol {
+      display: flex;
+      gap: 0.4rem;
+      width: max-content;
+    }
+    .cats__nav a {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--r-pill);
+      font-size: 0.875rem;
+      white-space: nowrap;
+      background: var(--surface);
+    }
+    .tables > :global(section[data-price-cat]),
+    .estimate {
+      scroll-margin-top: calc(var(--header-h) + 8rem);
+    }
+  }
+  @media (max-width: 900px) {
+    .page-hero__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .est-bar {
+      bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+    :global(body.has-est-bar) {
+      padding-bottom: 9rem;
+    }
+  }
+  @media (max-width: 560px) {
+    .estimate__list :global(.est-item) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem 1rem;
+    }
+    .estimate__list :global(.est-item__name) {
+      grid-column: 1 / -1;
+    }
+    .estimate__list :global(.est-item__price) {
+      min-width: 0;
+    }
+    .estimate__list :global(.est-item__rm) {
+      display: none;
+    }
+  }
+
+  @media print {
+    .page-hero,
+    .cats,
+    .search-status,
+    .empty,
+    .disclaimer {
+      display: none !important;
+    }
+    .prices-layout {
+      grid-template-columns: 1fr;
+    }
+    :global(body.has-est-bar) .tables > :global(section[data-price-cat]) {
+      display: none !important;
+    }
+    :global(body:not(.has-est-bar)) .estimate {
+      display: none !important;
+    }
+    .estimate {
+      border: 0;
+      padding: 0;
+    }
+  }
+</style>

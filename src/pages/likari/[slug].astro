@@ -1,0 +1,352 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import DoctorCard from '../../components/DoctorCard.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { doctors, yearsLabel, type Doctor } from '../../data/doctors';
+import { getService, type Service } from '../../data/services';
+import { site, locations } from '../../data/site';
+
+export function getStaticPaths() {
+  return doctors.map((d) => ({ params: { slug: d.slug }, props: { doctor: d } }));
+}
+interface Props {
+  doctor: Doctor;
+}
+const { doctor: d } = Astro.props;
+
+const linked = d.serviceLinks.map((s) => getService(s)).filter((x): x is Service => Boolean(x));
+const colleagues = [
+  ...doctors.filter((o) => o.slug !== d.slug && o.group.some((g) => d.group.includes(g))),
+  ...doctors.filter((o) => o.slug !== d.slug && !o.group.some((g) => d.group.includes(g))),
+].slice(0, 4);
+
+const facts = [
+  { icon: 'award', value: yearsLabel(d.experience), label: 'стаж роботи' },
+  { icon: 'users', value: d.age, label: 'вік пацієнтів' },
+  { icon: 'globe', value: d.internship, label: 'стажування' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Physician',
+    name: d.name,
+    jobTitle: d.role,
+    medicalSpecialty: 'Dentistry',
+    url: new URL(`/likari/${d.slug}/`, site.url).href,
+    image: new URL(d.photo.src, site.url).href,
+    worksFor: { '@id': `${site.url}/#dentist` },
+    alumniOf: d.education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e })),
+    knowsAbout: d.services,
+  },
+];
+---
+
+<Base
+  title={`${d.name} — ${d.role.toLowerCase()} у Львові | Стоматологія «Родина»`}
+  description={`${d.name}, ${d.role.toLowerCase()} стоматології «Родина» у Львові. Стаж ${yearsLabel(d.experience)}. ${d.services.slice(0, 3).join(', ')}. Запис онлайн.`}
+  image={d.photo.src}
+  nav="doctors"
+  schema={schema}
+>
+  <section class="doc-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Лікарі', href: '/likari/' }, { label: d.name }]} />
+      <div class="doc-hero__grid">
+        <div class="doc-hero__photo">
+          <Image
+            src={d.photo}
+            alt={`${d.name}, ${d.role.toLowerCase()}`}
+            widths={[400, 600, 800]}
+            sizes="(max-width: 860px) 92vw, 420px"
+            loading="eager"
+            fetchpriority="high"
+            style={`object-position:${d.focus ?? '50% 20%'}`}
+          />
+        </div>
+        <div class="doc-hero__info">
+          <span class="eyebrow">{d.role}</span>
+          <h1 class="doc-hero__name">{d.name}</h1>
+          <div class="doc-hero__chips">
+            {d.specialty.map((s) => <span class="chip">{s}</span>)}
+          </div>
+          <ul class="doc-facts">
+            {
+              facts.map((f) => (
+                <li>
+                  <span class="icon-tile icon-tile--sm">
+                    <Icon name={f.icon} size={20} />
+                  </span>
+                  <span>
+                    <strong>{f.value}</strong>
+                    <small>{f.label}</small>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="btn-row">
+            <button class="btn btn--primary btn--lg" data-book data-book-doctor={d.slug} data-book-service="">
+              Записатися до лікаря <Icon name="arrowRight" size={20} class="icon--move" />
+            </button>
+            <a class="btn btn--ghost btn--lg" href={`tel:${site.phone}`}>
+              <Icon name="phone" size={18} /> <span class="tnum">{site.phoneDisplay}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container doc-body">
+      <div class="doc-col">
+        <div class="doc-block">
+          <h2 class="doc-block__title">Послуги, які надає лікар</h2>
+          <ul class="check-list check-list--cols">
+            {d.services.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+        {
+          linked.length > 0 && (
+            <div class="doc-block">
+              <h2 class="doc-block__title">Детальніше про лікування</h2>
+              <div class="linked">
+                {linked.map((s) => (
+                  <ServiceCard service={s} variant="plain" />
+                ))}
+              </div>
+            </div>
+          )
+        }
+      </div>
+      <aside class="doc-side">
+        <div class="side-card">
+          <h2 class="side-card__title"><Icon name="graduation" size={22} /> Освіта</h2>
+          <ul class="check-list check-list--dot">
+            {d.education.map((e) => <li>{e}</li>)}
+          </ul>
+        </div>
+        <div class="side-card">
+          <h2 class="side-card__title"><Icon name="globe" size={22} /> Стажування</h2>
+          <p>{d.internship}</p>
+        </div>
+        <div class="side-card side-card--dark">
+          <h2 class="side-card__title"><Icon name="mapPin" size={22} /> Де приймає</h2>
+          <p>Уточніть у адміністратора клініку та розклад лікаря — ми запишемо вас на зручний час.</p>
+          <ul class="side-locs">
+            {locations.map((l) => <li>{l.street}</li>)}
+          </ul>
+          <a href={`tel:${site.phone}`} class="side-card__phone tnum"><Icon name="phone" size={18} /> {site.phoneDisplay}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="col-title">
+    <div class="container">
+      <div class="section-head section-head--row">
+        <div class="stack" style="--stack:0.9rem">
+          <span class="eyebrow">Команда</span>
+          <h2 id="col-title">Інші лікарі</h2>
+        </div>
+        <a href="/likari/" class="btn btn--ghost">Усі лікарі <Icon name="arrowRight" size={18} class="icon--move" /></a>
+      </div>
+      <div class="grid grid-4 colleagues">
+        {colleagues.map((c) => <DoctorCard doctor={c} compact />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <CtaBand title={`Запишіться до лікаря: ${d.firstName}`} text="Залиште номер — адміністратор передзвонить, підбере зручний час і нагадає про візит." doctor={d.slug} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .doc-hero {
+    padding-block: 1.5rem clamp(3rem, 2rem + 3vw, 5rem);
+    background:
+      radial-gradient(60% 90% at 100% 0%, var(--brand-50) 0%, transparent 60%),
+      var(--bg);
+  }
+  .doc-hero__grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.75rem);
+  }
+  .doc-hero__photo {
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #eef0ee, #e2e5e3);
+    box-shadow: var(--shadow-lg);
+  }
+  .doc-hero__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .doc-hero__info {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .doc-hero__name {
+    font-size: var(--fs-3xl);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .doc-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .doc-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    width: 100%;
+    margin-block: 0.5rem;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .doc-facts li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.1rem;
+    background: var(--surface);
+  }
+  .doc-facts strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .doc-facts small {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .doc-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .doc-col {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .doc-block__title {
+    font-size: var(--fs-xl);
+    margin-bottom: 1.5rem;
+  }
+  .linked {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .doc-side {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+  }
+  .side-card {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.5rem;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .side-card__title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.1rem;
+  }
+  .side-card__title :global(.icon) {
+    color: var(--brand);
+  }
+  .side-card--dark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--on-dark-muted);
+  }
+  .side-card--dark .side-card__title {
+    color: #fff;
+  }
+  .side-card--dark p {
+    font-size: 0.9375rem;
+  }
+  .side-locs {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--on-dark);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  .side-locs li::before {
+    content: '•';
+    color: var(--brand-on-dark);
+    margin-right: 0.5rem;
+  }
+  .side-card__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.05rem;
+  }
+  .side-card__phone:hover {
+    color: var(--brand-on-dark);
+  }
+
+  @media (max-width: 1080px) {
+    .doc-body {
+      grid-template-columns: 1fr;
+    }
+    .doc-side {
+      position: static;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .colleagues {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 860px) {
+    .doc-hero__grid {
+      grid-template-columns: 1fr;
+    }
+    .doc-hero__photo {
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+    }
+  }
+  @media (max-width: 620px) {
+    .doc-facts,
+    .linked {
+      grid-template-columns: 1fr;
+    }
+    .doc-hero__photo {
+      aspect-ratio: 4 / 4;
+    }
+    .colleagues {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
