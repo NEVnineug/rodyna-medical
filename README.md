@@ -116,6 +116,19 @@ public/         favicon, robots.txt, _redirects
 
 Не забудьте задати `PUBLIC_BOOKING_ENDPOINT` у налаштуваннях хостингу **до збірки**.
 
+### Попередній перегляд на GitHub Pages
+
+У репозиторії є workflow `.github/workflows/deploy-pages.yml`: він збирає сайт і публікує його на
+**https://nevnineug.github.io/rodyna-medical/**.
+
+1. Одноразово: **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
+2. Далі сайт оновлюється автоматично після кожного push у гілку. Вручну: **Actions → Deploy preview to GitHub Pages → Run workflow**.
+
+Особливості прев'ю:
+- сайт зібрано з `base: /rodyna-medical/` (змінні `SITE_URL` і `BASE_PATH`); посилання отримують префікс автоматично під час збірки;
+- сторінки мають `noindex`, щоб пошуковики не проіндексували копію майбутнього сайту;
+- форма запису в демо-режимі, поки не задано змінну репозиторію `BOOKING_ENDPOINT` (Settings → Secrets and variables → Actions → Variables).
+
 ### Переадресація старих адрес
 
 Щоб не втратити позиції в пошуку, старі URL ведуть на нові з кодом 301 (див. `public/_redirects`):

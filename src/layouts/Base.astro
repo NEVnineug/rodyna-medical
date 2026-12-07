@@ -19,7 +19,9 @@ interface Props {
   nav?: 'home' | 'services' | 'doctors' | 'prices' | 'about' | 'contacts';
 }
 
-const { title, description, image, schema = [], noindex = false, nav } = Astro.props;
+const { title, description, image, schema = [], noindex: noindexProp = false, nav } = Astro.props;
+/* Попередній перегляд (GitHub Pages) не індексуємо, щоб не дублювати майбутній основний сайт */
+const noindex = noindexProp || import.meta.env.PUBLIC_NOINDEX === '1';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const ogImage = image ? new URL(image, Astro.site ?? site.url).href : undefined;
 
@@ -80,7 +82,7 @@ const allSchema = [orgSchema, ...schema];
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#fbf8f4" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
