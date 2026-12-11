@@ -31,7 +31,7 @@ const points = [
       <div class="page-hero__grid">
         <div class="stack" style="--stack:1.1rem">
           <span class="eyebrow">Команда</span>
-          <h1>Лікарі-стоматологи</h1>
+          <h1>Лікарі-<em>стоматологи</em></h1>
           <p class="lead">
             {doctors.length} лікарів різних спеціалізацій із сумарним стажем понад {yearsLabel(totalYears)}. Оберіть свого лікаря або залиште заявку
             — адміністратор підбере спеціаліста під вашу ситуацію.
@@ -76,7 +76,7 @@ const points = [
 
   <section class="section section--tight">
     <div class="container">
-      <CtaBand title="Не знаєте, до якого лікаря звернутися?" text="Залиште заявку — адміністратор уточнить, що вас турбує, і запише до потрібного спеціаліста в зручній для вас клініці." />
+      <CtaBand title="Не знаєте, до якого *лікаря* звернутися?" text="Залиште заявку — адміністратор уточнить, що вас турбує, і запише до потрібного спеціаліста в зручній для вас клініці." />
     </div>
   </section>
 </Base>
@@ -124,7 +124,6 @@ const points = [
   }
   .page-hero h1 {
     font-size: var(--fs-3xl);
-    letter-spacing: -0.03em;
     line-height: 1.04;
   }
   .points {

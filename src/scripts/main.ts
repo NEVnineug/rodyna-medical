@@ -304,4 +304,52 @@ if (tocLinks.length && 'IntersectionObserver' in window) {
   map.forEach((_, el) => io.observe(el));
 }
 
+/* ---------- «Прожектор» за курсором на картках ---------- */
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('.spot');
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    },
+    { passive: true },
+  );
+}
+
+/* ---------- Лічильники: число «набігає» при появі ---------- */
+const counters = $$('[data-countup]');
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (counters.length && 'IntersectionObserver' in window && !reduceMotion) {
+  const run = (el: HTMLElement) => {
+    const m = (el.textContent ?? '').match(/^(\D*)(\d+)(.*)$/s);
+    if (!m) return;
+    const [, pre, num, post] = m;
+    const target = parseInt(num, 10);
+    const t0 = performance.now();
+    const dur = 1400;
+    const tick = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      const eased = 1 - Math.pow(1 - k, 4);
+      el.textContent = `${pre}${Math.round(target * eased)}${post}`;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  const cio = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          run(en.target as HTMLElement);
+          cio.unobserve(en.target);
+        }
+      });
+    },
+    { threshold: 0.6 },
+  );
+  counters.forEach((el) => cio.observe(el));
+}
+
 export {};

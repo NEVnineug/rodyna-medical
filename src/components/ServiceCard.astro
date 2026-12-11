@@ -12,11 +12,12 @@ interface Props {
 const { service: s, variant = 'image' } = Astro.props;
 ---
 
-<a href={serviceUrl(s.slug)} class:list={['svc-card', `svc-card--${variant}`]}>
+<a href={serviceUrl(s.slug)} class:list={['svc-card spot', `svc-card--${variant}`]}>
   {
     variant === 'image' && (
       <span class="svc-card__media">
         <Image src={s.hero} alt="" widths={[400, 640, 800]} sizes="(max-width: 680px) 92vw, (max-width: 1080px) 46vw, 400px" loading="lazy" />
+        {s.priceFrom && <span class="svc-card__price svc-card__price--glass tnum">від {formatPrice(s.priceFrom)}</span>}
       </span>
     )
   }
@@ -25,70 +26,67 @@ const { service: s, variant = 'image' } = Astro.props;
       <span class="icon-tile icon-tile--sm">
         <Icon name={s.icon} size={22} />
       </span>
-      {s.priceFrom && <span class="svc-card__price tnum">від {formatPrice(s.priceFrom)}</span>}
+      {variant === 'plain' && s.priceFrom && <span class="svc-card__price tnum">від {formatPrice(s.priceFrom)}</span>}
     </span>
     <span class="svc-card__title">{s.title}</span>
     <span class="svc-card__text">{s.short}</span>
     <span class="svc-card__more">
-      Детальніше <Icon name="arrowRight" size={16} />
+      Детальніше
+      <span class="svc-card__go"><Icon name="arrowUpRight" size={18} /></span>
     </span>
   </span>
 </a>
 
 <style>
   .svc-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
+    padding: 0.5rem;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    overflow: hidden;
-    transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease), border-color 0.3s var(--ease);
+    transition: box-shadow 0.4s var(--ease), transform 0.4s var(--ease), border-color 0.4s var(--ease);
   }
   .svc-card:hover {
     box-shadow: var(--shadow-md);
-    transform: translateY(-3px);
+    transform: translateY(-4px);
     border-color: transparent;
   }
   .svc-card__media {
+    position: relative;
     display: block;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 10.5;
     overflow: hidden;
+    border-radius: calc(var(--r-lg) - 0.5rem);
     background: var(--sand);
   }
   .svc-card__media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.8s var(--ease-out);
+    transition: transform 0.9s var(--ease-out);
   }
   .svc-card:hover .svc-card__media img {
-    transform: scale(1.05);
+    transform: scale(1.06);
   }
   .svc-card__body {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    padding: 1.25rem 1.35rem 1.35rem;
+    gap: 0.5rem;
+    padding: 1.1rem 0.9rem 0.85rem;
     flex: 1;
   }
-  .svc-card--image .svc-card__body {
-    position: relative;
-  }
-  .svc-card--image .icon-tile {
-    margin-top: -2.6rem;
-    background: #fff;
-    box-shadow: var(--shadow-sm);
-    width: 52px;
-    height: 52px;
+  .svc-card--image .svc-card__top {
+    display: none;
   }
   .svc-card__top {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.3rem;
   }
   .svc-card__price {
     font-size: 0.8125rem;
@@ -96,15 +94,25 @@ const { service: s, variant = 'image' } = Astro.props;
     color: var(--teal);
     background: var(--teal-50);
     border-radius: var(--r-pill);
-    padding: 0.25rem 0.65rem;
+    padding: 0.3rem 0.7rem;
     white-space: nowrap;
+  }
+  .svc-card__price--glass {
+    position: absolute;
+    left: 0.7rem;
+    top: 0.7rem;
+    color: var(--ink);
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
   }
   .svc-card__title {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 1.2rem;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
+    font-size: 1.22rem;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
   }
   .svc-card__text {
     font-size: 0.9375rem;
@@ -112,19 +120,31 @@ const { service: s, variant = 'image' } = Astro.props;
     line-height: 1.5;
   }
   .svc-card__more {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: space-between;
+    gap: 0.5rem;
     margin-top: auto;
-    padding-top: 0.6rem;
+    padding-top: 0.85rem;
     font-weight: 700;
     font-size: 0.9375rem;
-    color: var(--brand-text);
+    color: var(--text);
   }
-  .svc-card__more :global(.icon) {
-    transition: transform 0.25s var(--ease);
+  .svc-card__go {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--text);
+    transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.4s var(--ease-spring), border-color 0.3s;
   }
-  .svc-card:hover .svc-card__more :global(.icon) {
-    transform: translateX(4px);
+  .svc-card:hover .svc-card__go {
+    background: var(--brand-strong);
+    border-color: var(--brand-strong);
+    color: #fff;
+    transform: rotate(45deg);
   }
 </style>

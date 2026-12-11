@@ -21,7 +21,7 @@ const minConsult = Math.min(...priceCategories.find((c) => c.id === 'konsultatsi
       <div class="page-hero__grid">
         <div class="stack" style="--stack:1.1rem">
           <span class="eyebrow">Прозорі ціни</span>
-          <h1>Ціни на стоматологічні послуги</h1>
+          <h1>Ціни на стоматологічні <em>послуги</em></h1>
           <p class="lead">
             Повний прайс із {totalPriceItems} позицій. Знайдіть потрібну послугу, позначте її <span class="inline-add"><Icon name="plus" size={14} /></span> — і
             отримаєте орієнтовний кошторис, який можна роздрукувати або взяти на консультацію.
@@ -128,7 +128,7 @@ const minConsult = Math.min(...priceCategories.find((c) => c.id === 'konsultatsi
 
   <section class="section section--tight no-print">
     <div class="container">
-      <CtaBand title="Отримайте точний план лікування" text="На консультації лікар проведе огляд, за потреби — рентген, і складе покроковий план з кошторисом. Консультація — від 600 ₴." />
+      <CtaBand title="Отримайте точний *план лікування*" text="На консультації лікар проведе огляд, за потреби — рентген, і складе покроковий план з кошторисом. Консультація — від 600 ₴." />
     </div>
   </section>
 </Base>
@@ -319,7 +319,6 @@ const minConsult = Math.min(...priceCategories.find((c) => c.id === 'konsultatsi
   }
   .page-hero h1 {
     font-size: var(--fs-3xl);
-    letter-spacing: -0.03em;
     line-height: 1.04;
   }
   .inline-add {

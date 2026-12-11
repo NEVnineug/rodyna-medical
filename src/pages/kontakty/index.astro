@@ -32,7 +32,7 @@ const embed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent
       <div class="page-hero__grid">
         <div class="stack" style="--stack:1.1rem">
           <span class="eyebrow">Контакти</span>
-          <h1>Три клініки у Львові</h1>
+          <h1>Три клініки <em>у Львові</em></h1>
           <p class="lead">Оберіть найзручнішу локацію — запис в усі клініки за єдиним номером. Адміністратор підбере лікаря та час.</p>
         </div>
         <div class="quick">
@@ -151,7 +151,7 @@ const embed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent
 
   <section class="section section--tight">
     <div class="container">
-      <CtaBand title="Запишіться в найближчу клініку" text="Залиште заявку — адміністратор передзвонить, підбере лікаря та зручний час в обраній локації." />
+      <CtaBand title="Запишіться в *найближчу* клініку" text="Залиште заявку — адміністратор передзвонить, підбере лікаря та зручний час в обраній локації." />
     </div>
   </section>
 </Base>
@@ -224,7 +224,6 @@ const embed = (q: string) => `https://www.google.com/maps?q=${encodeURIComponent
   }
   .page-hero h1 {
     font-size: var(--fs-3xl);
-    letter-spacing: -0.03em;
     line-height: 1.04;
   }
   .quick {

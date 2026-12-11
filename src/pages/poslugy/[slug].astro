@@ -292,9 +292,6 @@ const schema = [
   /* HERO */
   .svc-hero {
     padding-block: 1.5rem clamp(2.5rem, 2rem + 3vw, 4.5rem);
-    background:
-      radial-gradient(60% 80% at 100% 0%, var(--brand-50) 0%, transparent 60%),
-      var(--bg);
   }
   .svc-hero__grid {
     display: grid;
@@ -310,8 +307,6 @@ const schema = [
   }
   .svc-hero__title {
     font-size: var(--fs-3xl);
-    line-height: 1.04;
-    letter-spacing: -0.03em;
   }
   .svc-hero__lead {
     font-size: var(--fs-md);
@@ -421,35 +416,64 @@ const schema = [
     color: var(--muted);
     margin-bottom: 0.75rem;
   }
+  .toc {
+    padding: 1.1rem 0.6rem 0.6rem;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .toc__title {
+    padding-left: 0.75rem;
+  }
   .toc ol {
     display: grid;
-    border-left: 2px solid var(--line);
+    gap: 0.1rem;
   }
   .toc a {
+    position: relative;
     display: block;
-    margin-left: -2px;
-    padding: 0.45rem 0 0.45rem 1rem;
-    border-left: 2px solid transparent;
-    font-size: 0.9375rem;
+    padding: 0.45rem 0.75rem 0.45rem 1.35rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
     line-height: 1.35;
     color: var(--muted);
-    transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+    transition: color 0.2s var(--ease), background 0.2s var(--ease);
+  }
+  .toc a::before {
+    content: '';
+    position: absolute;
+    left: 0.6rem;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: var(--line-strong);
+    transition: background 0.2s, transform 0.3s var(--ease-spring);
   }
   .toc a:hover {
     color: var(--text);
+    background: var(--bg);
   }
   .toc a:global(.is-active) {
-    color: var(--brand-text);
+    color: var(--text);
     font-weight: 700;
-    border-left-color: var(--brand);
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line), 0 4px 10px -6px rgb(11 43 47 / 0.25);
+  }
+  .toc a:global(.is-active)::before {
+    background: var(--brand);
+    transform: scale(1.6);
   }
   .aside-cta {
+    position: relative;
     display: grid;
     gap: 0.6rem;
-    padding: 1.35rem;
+    padding: 1.4rem;
     border-radius: var(--r-md);
-    background: var(--ink);
+    background: var(--noise), var(--mesh-dark), var(--ink);
     color: var(--on-dark);
+    overflow: hidden;
   }
   .aside-cta__title {
     font-family: var(--font-display);
@@ -504,7 +528,7 @@ const schema = [
     margin-bottom: 0;
   }
   .svc-section__title {
-    font-size: var(--fs-2xl);
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.6rem);
     margin-bottom: 1.5rem;
   }
   .svc-section__body {
